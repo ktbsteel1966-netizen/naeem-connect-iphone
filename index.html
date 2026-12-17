@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Naeem Connect for iPhone</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101417;color:#f4f4f2;
+ font-family:Arial,sans-serif;padding:18px;
+}
+.app{max-width:480px;margin:auto;padding-bottom:25px}
+header{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:25px;font-weight:bold}
+.copper{color:#d69a6c}
+small,.muted{color:#9ba5ab}
+.status,.panel{
+ background:linear-gradient(145deg,#242c31,#171c20);
+ border:1px solid #414b51;border-radius:18px;
+ padding:17px;margin-top:15px;
+}
+.status{display:flex;justify-content:space-between;align-items:center}
+.dot{color:#d69a6c}
+h2{font-size:19px;margin:10px 0}
+h3{font-size:16px;margin:5px 0 15px}
+button,input{
+ font:inherit;
+}
+button{
+ cursor:pointer;color:#eee;background:#252f34;
+ border:1px solid #536067;border-radius:12px;padding:13px;
+}
+button:active{background:#76543c}
+.primary{background:#a66e49;border-color:#c38a60;color:white}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{
+ height:65px;font-size:23px;font-weight:bold;
+ background:#222a2f;border-color:#3e494f;
+}
+.key small{display:block;font-size:9px}
+.number{
+ width:100%;background:transparent;border:0;
+ border-bottom:1px solid #657078;color:white;
+ font-size:27px;text-align:center;padding:15px;
+ outline:none;
+}
+.action{display:flex;justify-content:center;gap:12px;margin-top:15px}
+.action button{flex:1}
+.call{background:#397c56;border:0}
+.nav{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:7px;margin-top:18px;
+}
+.nav button{font-size:12px;padding:12px 3px}
+.nav button.active{background:#986a49;border-color:#d5a17a}
+.screen{display:none}
+.screen.active{display:block}
+.row{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:13px 0;border-bottom:1px solid #354047;gap:10px;
+}
+input,textarea{
+ width:100%;background:#151b1f;color:white;
+ border:1px solid #465158;border-radius:10px;
+ padding:13px;margin:6px 0;outline:none;
+}
+textarea{min-height:85px;resize:vertical}
+.full{width:100%;margin-top:10px}
+.contact,.message{
+ background:#20282d;border-radius:12px;padding:13px;
+ margin-top:10px;
+}
+.avatar{
+ width:38px;height:38px;border-radius:50%;
+ display:grid;place-items:center;background:#72553e;
+ flex-shrink:0;
+}
+.person{display:flex;align-items:center;gap:12px}
+footer{text-align:center;margin:20px 0;color:#818b91;font-size:11px}
+
+/* Added with the Bluetooth features */
+[hidden]{display:none!important}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #d69a6c;outline-offset:2px}
+.live{color:#6fc18f}
+.warn{color:#e0a05f}
+.code{font-size:40px;font-weight:bold;letter-spacing:8px;text-align:center;margin:10px 0 14px;color:#d69a6c}
+.row>span:first-child{flex:1;min-width:0}
+.row .muted{display:block;font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+.row button{padding:9px 12px;font-size:13px;flex-shrink:0}
+.pair{display:flex;gap:10px;margin-top:12px}
+.pair button{flex:1}
+.notice{background:#20282d;border-left:3px solid #d69a6c;border-radius:8px;padding:12px;margin-top:15px;overflow-wrap:anywhere}
+.message p{overflow-wrap:anywhere;white-space:pre-wrap}
+.toggle{position:relative;width:48px;height:28px;border-radius:14px;padding:0!important;background:#151b1f}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#9ba5ab}
+.toggle[aria-checked=true]{background:#986a49;border-color:#d5a17a}
+.toggle[aria-checked=true]::after{left:23px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two h3{margin:5px 0 0}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div>
+  <small>IPHONE COMPANION</small>
+  <div class="brand">NAEEM <span class="copper">CONNECT</span></div>
+ </div>
+ <div class="copper" id="badge">● OFFLINE</div>
+</header>
+
+<div class="status">
+ <div>
+  <small>ANDROID PHONE</small>
+  <h2 id="connection">Not Connected</h2>
+  <small id="connectionInfo">Start Naeem Connect on the Android phone first</small>
+ </div>
+ <button class="primary" id="connectButton">Connect</button>
+</div>
+
+<div class="panel" id="comparePanel" hidden>
+ <small>PAIRING CODE</small>
+ <div class="code" id="compareCode"></div>
+ <p class="muted">Is the same code showing on the Android phone? If not, someone may be interfering.</p>
+ <div class="pair">
+  <button id="codeNo">Codes differ</button>
+  <button class="call" id="codeYes">Codes match</button>
+ </div>
+</div>
+
+<div class="panel" id="callPanel" hidden>
+ <small id="callTitle">CALL</small>
+ <h2 id="callNumber"></h2>
+ <p class="muted">Sound and microphone stay on the Android phone, or on a headset connected to it.</p>
+ <div class="pair">
+  <button id="callEnd">End</button>
+  <button class="call" id="callAnswer">Answer</button>
+ </div>
+</div>
+
+<div class="notice" id="notice" role="status" hidden></div>
+
+<div class="nav">
+ <button class="active" data-screen="dialer">☎ Call</button>
+ <button data-screen="messages">✉ SMS</button>
+ <button data-screen="contacts">♙ Contacts</button>
+ <button data-screen="settings">⚙ Settings</button>
+</div>
+
+<!-- DIALER -->
+<section id="dialer" class="screen active">
+ <div class="panel">
+  <small>PHONE NUMBER</small>
+  <input id="number" class="number" placeholder="Enter number" type="tel">
+  <div class="grid" style="margin-top:18px">
+   <button class="key" data-key="1">1<small>&nbsp;</small></button>
+   <button class="key" data-key="2">2<small>ABC</small></button>
+   <button class="key" data-key="3">3<small>DEF</small></button>
+   <button class="key" data-key="4">4<small>GHI</small></button>
+   <button class="key" data-key="5">5<small>JKL</small></button>
+   <button class="key" data-key="6">6<small>MNO</small></button>
+   <button class="key" data-key="7">7<small>PQRS</small></button>
+   <button class="key" data-key="8">8<small>TUV</small></button>
+   <button class="key" data-key="9">9<small>WXYZ</small></button>
+   <button class="key" data-key="+">+</button>
+   <button class="key" data-key="0">0<small>&nbsp;</small></button>
+   <button class="key" id="erase" aria-label="Delete">⌫</button>
+  </div>
+  <div class="action">
+   <button class="call" id="dial">☎ Call on Android phone</button>
+  </div>
+  <p class="muted">The call uses the Android SIM. You hear and speak on the Android phone or a headset connected to it, not here. Do not rely on this for emergency calls.</p>
+ </div>
+</section>
+
+<!-- MESSAGES -->
+<section id="messages" class="screen">
+ <div class="panel">
+  <h3>SMS Messages</h3>
+  <button class="full" id="refreshSms">Refresh</button>
+  <div id="inbox"></div>
+  <h3 style="margin-top:22px">New Message</h3>
+  <input id="smsNumber" placeholder="Mobile number" type="tel">
+  <textarea id="smsText" placeholder="Write your message..."></textarea>
+  <button class="primary full" id="sendSms">Send from Android SIM</button>
+ </div>
+</section>
+
+<!-- CONTACTS -->
+<section id="contacts" class="screen">
+ <div class="panel">
+  <h3>Android Contacts</h3>
+  <input id="contactSearch" placeholder="Search contacts" type="search">
+  <button class="full" id="loadContacts">Search</button>
+  <div id="contactList"></div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="screen">
+ <div class="panel">
+  <h3>Android Phone</h3>
+  <div class="row"><span>Phone</span><span id="phone">--</span></div>
+  <div class="row"><span>SIM Network</span><span id="network">--</span></div>
+  <div class="row"><span>Signal</span><span id="signal">--</span></div>
+  <div class="row"><span>Battery</span><span id="battery">--</span></div>
+  <div class="row"><span>Call sound</span><span id="sound">--</span></div>
+  <div class="row"><span>App Version</span><span>0.4.1</span></div>
+  <label class="muted" for="myName">Name shown on the Android phone</label>
+  <input id="myName" maxlength="40" placeholder="iPhone">
+  <button class="full" id="forget">Remove pairing from this iPhone</button>
+ </div>
+</section>
+
+<footer>NAEEM CONNECT • DATA TRAVELS BY BLUETOOTH ONLY</footer>
+</div>
+
+<script src="relay-client.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
